@@ -16,27 +16,34 @@ export interface MatchmakingResult {
 export class MatchmakingService {
   async joinQueue(request: MatchmakingRequest): Promise<MatchmakingResult> {
     try {
+      console.log(`[Matchmaking] User ${request.userId} joining ${request.difficulty} queue`);
+      
       const user = await storage.getUser(request.userId);
       if (!user) {
         return { success: false, message: 'User not found' };
       }
       
-      // Check if user is already in queue
+      // Check if user is already in queue and remove them
       await storage.removeFromQueue(request.userId);
       
       // Look for existing match
       const existingMatch = await storage.findMatchInQueue(
         request.userId,
         request.difficulty,
-        user.elo
+        user.elo || 1200
       );
+      
+      console.log(`[Matchmaking] Found existing match for user ${request.userId}:`, existingMatch ? 'YES' : 'NO');
       
       if (existingMatch) {
         // Found a match! Create the battle
         const opponent = await storage.getUser(existingMatch.userId);
         if (!opponent) {
+          console.log(`[Matchmaking] Opponent ${existingMatch.userId} not found in database`);
           return { success: false, message: 'Opponent not found' };
         }
+        
+        console.log(`[Matchmaking] Creating match between ${request.userId} and ${existingMatch.userId}`);
         
         // Remove both players from queue
         await storage.removeFromQueue(existingMatch.userId);
@@ -45,6 +52,7 @@ export class MatchmakingService {
         // Get a random problem for this difficulty
         const problem = await problemsService.getRandomProblem(request.difficulty);
         if (!problem) {
+          console.log(`[Matchmaking] No problems available for difficulty: ${request.difficulty}`);
           return { success: false, message: 'No problems available for this difficulty' };
         }
         
@@ -53,12 +61,14 @@ export class MatchmakingService {
           player1Id: request.userId,
           player2Id: existingMatch.userId,
           problemId: problem.id,
-          player1Elo: user.elo,
-          player2Elo: opponent.elo,
+          player1Elo: user.elo || 1200,
+          player2Elo: opponent.elo || 1200,
           difficulty: request.difficulty,
           status: 'active',
           startedAt: new Date(),
         });
+        
+        console.log(`[Matchmaking] Match created successfully: ${match.id}`);
         
         return {
           success: true,
@@ -67,10 +77,11 @@ export class MatchmakingService {
         };
       } else {
         // No match found, add to queue
+        console.log(`[Matchmaking] Adding user ${request.userId} to queue for ${request.difficulty}`);
         await storage.addToQueue({
           userId: request.userId,
           difficulty: request.difficulty,
-          elo: user.elo,
+          elo: user.elo || 1200,
         });
         
         return {
@@ -130,10 +141,10 @@ export class MatchmakingService {
     const submissions = await storage.getMatchSubmissions(matchId);
     const player1Damage = submissions
       .filter(s => s.userId === match.player1Id)
-      .reduce((sum, s) => sum + s.damage, 0);
+      .reduce((sum, s) => sum + (s.damage || 0), 0);
     const player2Damage = submissions
       .filter(s => s.userId === match.player2Id)
-      .reduce((sum, s) => sum + s.damage, 0);
+      .reduce((sum, s) => sum + (s.damage || 0), 0);
     
     // Update player stats
     await storage.updateUserStats(

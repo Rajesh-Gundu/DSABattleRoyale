@@ -3,19 +3,20 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { useMatchmaking } from '@/hooks/useMatch';
+import { useEnhancedMatchmaking } from '@/hooks/useMatch';
 import { Loader2, Search, Users, X } from 'lucide-react';
 
 interface MatchmakingModalProps {
   open: boolean;
   onClose: () => void;
   onMatchFound: (matchId: string) => void;
+  difficulty?: string;
 }
 
-export default function MatchmakingModal({ open, onClose, onMatchFound }: MatchmakingModalProps) {
+export default function MatchmakingModal({ open, onClose, onMatchFound, difficulty }: MatchmakingModalProps) {
   const [searchTime, setSearchTime] = useState(0);
   const [status, setStatus] = useState<'searching' | 'found' | 'error'>('searching');
-  const { leaveQueue } = useMatchmaking();
+  const { leaveQueue } = useEnhancedMatchmaking(onMatchFound);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -91,6 +92,19 @@ export default function MatchmakingModal({ open, onClose, onMatchFound }: Matchm
                 <Loader2 className="h-3 w-3 mr-1 animate-spin" />
                 Searching
               </Badge>
+              {difficulty && (
+                <Badge 
+                  variant="outline" 
+                  className={`border-gray-600 ${
+                    difficulty === 'easy' ? 'text-green-400 border-green-600' :
+                    difficulty === 'medium' ? 'text-yellow-400 border-yellow-600' :
+                    difficulty === 'hard' ? 'text-red-400 border-red-600' :
+                    'text-gray-300'
+                  }`}
+                >
+                  {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}
+                </Badge>
+              )}
               <Badge variant="outline" className="border-gray-600 text-gray-300">
                 {formatTime(searchTime)}
               </Badge>

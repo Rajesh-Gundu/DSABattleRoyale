@@ -128,3 +128,96 @@ export function useMatchmaking() {
     isLeaving: leaveQueueMutation.isPending,
   };
 }
+
+export function useEnhancedMatchmaking(onMatchFound: (matchId: string) => void) {
+  const { toast } = useToast();
+  let retryInterval: NodeJS.Timeout | null = null;
+  
+  const joinQueueMutation = useMutation({
+    mutationFn: async (difficulty: string) => {
+      const response = await apiRequest('POST', '/api/matchmaking/join', { difficulty });
+      return response.json();
+    },
+    onSuccess: (data, difficulty) => {
+      if (data.success && data.matchId) {
+        // Match found immediately
+        if (retryInterval) {
+          clearInterval(retryInterval);
+          retryInterval = null;
+        }
+        toast({
+          title: "Match Found!",
+          description: "Battle begins now!",
+          variant: "default",
+        });
+        onMatchFound(data.matchId);
+      } else {
+        // Added to queue, start auto-retry
+        toast({
+          title: "Searching for Opponent",
+          description: "Looking for a worthy opponent...",
+          variant: "default",
+        });
+        
+        // Auto-retry every 3 seconds for faster matching
+        if (retryInterval) clearInterval(retryInterval);
+        retryInterval = setInterval(async () => {
+          try {
+            const retryResponse = await apiRequest('POST', '/api/matchmaking/join', { difficulty });
+            const retryData = await retryResponse.json();
+            
+            if (retryData.success && retryData.matchId) {
+              clearInterval(retryInterval!);
+              retryInterval = null;
+              toast({
+                title: "Match Found!",
+                description: "Battle begins now!",
+                variant: "default",
+              });
+              onMatchFound(retryData.matchId);
+            }
+          } catch (error) {
+            console.log('Retry failed, continuing search...');
+          }
+        }, 3000);
+      }
+    },
+    onError: () => {
+      if (retryInterval) {
+        clearInterval(retryInterval);
+        retryInterval = null;
+      }
+      toast({
+        title: "Matchmaking Failed",
+        description: "Failed to join matchmaking queue.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  const leaveQueueMutation = useMutation({
+    mutationFn: async () => {
+      // Clear retry interval when leaving
+      if (retryInterval) {
+        clearInterval(retryInterval);
+        retryInterval = null;
+      }
+      const response = await apiRequest('POST', '/api/matchmaking/leave', {});
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Left Queue",
+        description: "Matchmaking cancelled.",
+        variant: "default",
+      });
+    },
+  });
+  
+  return {
+    joinQueue: joinQueueMutation.mutate,
+    leaveQueue: leaveQueueMutation.mutate,
+    isJoining: joinQueueMutation.isPending,
+    isLeaving: leaveQueueMutation.isPending,
+  };
+}

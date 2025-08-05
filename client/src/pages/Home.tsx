@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useMatchmaking } from "@/hooks/useMatch";
+import { useEnhancedMatchmaking } from "@/hooks/useMatch";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,9 +12,17 @@ import { Swords, Trophy, Target, TrendingUp, Clock, User, LogOut } from "lucide-
 
 export default function Home() {
   const { user } = useAuth();
-  const { joinQueue, isJoining } = useMatchmaking();
   const [, setLocation] = useLocation();
   const [showMatchmaking, setShowMatchmaking] = useState(false);
+  const [searchingDifficulty, setSearchingDifficulty] = useState<string | null>(null);
+
+  const handleMatchFound = (matchId: string) => {
+    setShowMatchmaking(false);
+    setSearchingDifficulty(null);
+    setLocation(`/battle/${matchId}`);
+  };
+
+  const { joinQueue, leaveQueue, isJoining } = useEnhancedMatchmaking(handleMatchFound);
   
   if (!user) {
     return <div className="min-h-screen bg-gray-900 flex items-center justify-center">
@@ -22,14 +30,29 @@ export default function Home() {
     </div>;
   }
 
-  const handleMatchFound = (matchId: string) => {
-    setShowMatchmaking(false);
-    setLocation(`/battle/${matchId}`);
+  // Ensure user has all required properties with defaults
+  const userWithDefaults = {
+    profileImageUrl: user.profileImageUrl || null,
+    username: user.username || user.email || 'Player',
+    email: user.email || '',
+    elo: user.elo || 1200,
+    wins: user.wins || 0,
+    losses: user.losses || 0,
+    totalDamageDealt: user.totalDamageDealt || 0,
+    firstName: user.firstName || '',
+    ...user
   };
 
   const handleQuickPlay = (difficulty: string) => {
     setShowMatchmaking(true);
+    setSearchingDifficulty(difficulty);
     joinQueue(difficulty);
+  };
+
+  const handleCancelMatchmaking = () => {
+    setShowMatchmaking(false);
+    setSearchingDifficulty(null);
+    leaveQueue();
   };
 
   return (
@@ -54,16 +77,16 @@ export default function Home() {
             
             <div className="flex items-center space-x-3">
               <Avatar className="h-8 w-8">
-                <AvatarImage src={user.profileImageUrl || undefined} />
+                <AvatarImage src={userWithDefaults.profileImageUrl || undefined} />
                 <AvatarFallback>
                   <User className="h-4 w-4" />
                 </AvatarFallback>
               </Avatar>
               <div className="text-right hidden sm:block">
                 <div className="text-sm font-medium text-white">
-                  {user.username || user.email}
+                  {userWithDefaults.username}
                 </div>
-                <div className="text-xs text-gray-400">ELO: {user.elo}</div>
+                <div className="text-xs text-gray-400">ELO: {userWithDefaults.elo}</div>
               </div>
             </div>
             
@@ -83,7 +106,7 @@ export default function Home() {
         {/* Welcome Section */}
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-white mb-2">
-            Welcome back, {user.username || user.firstName || 'Warrior'}!
+            Welcome back, {userWithDefaults.username || userWithDefaults.firstName || 'Warrior'}!
           </h2>
           <p className="text-gray-400">Ready to battle? Choose your difficulty and find an opponent.</p>
         </div>
@@ -163,18 +186,18 @@ export default function Home() {
               <CardContent className="space-y-4">
                 <div className="flex justify-between items-center">
                   <span className="text-gray-400">Current ELO</span>
-                  <span className="text-2xl font-bold text-primary">{user.elo}</span>
+                  <span className="text-2xl font-bold text-primary">{userWithDefaults.elo}</span>
                 </div>
                 
                 <Separator className="bg-gray-600" />
                 
                 <div className="grid grid-cols-2 gap-4 text-center">
                   <div>
-                    <div className="text-2xl font-bold text-success">{user.wins}</div>
+                    <div className="text-2xl font-bold text-success">{userWithDefaults.wins}</div>
                     <div className="text-xs text-gray-400">Wins</div>
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-destructive">{user.losses}</div>
+                    <div className="text-2xl font-bold text-destructive">{userWithDefaults.losses}</div>
                     <div className="text-xs text-gray-400">Losses</div>
                   </div>
                 </div>
@@ -182,15 +205,15 @@ export default function Home() {
                 <Separator className="bg-gray-600" />
                 
                 <div className="text-center">
-                  <div className="text-xl font-bold text-warning">{user.totalDamageDealt}</div>
+                  <div className="text-xl font-bold text-warning">{userWithDefaults.totalDamageDealt}</div>
                   <div className="text-xs text-gray-400">Total Damage Dealt</div>
                 </div>
                 
                 <div className="text-center">
                   <div className="text-sm text-gray-400">Win Rate</div>
                   <div className="text-lg font-semibold text-white">
-                    {user.wins + user.losses > 0
-                      ? `${Math.round((user.wins / (user.wins + user.losses)) * 100)}%`
+                    {userWithDefaults.wins + userWithDefaults.losses > 0
+                      ? `${Math.round((userWithDefaults.wins / (userWithDefaults.wins + userWithDefaults.losses)) * 100)}%`
                       : '0%'
                     }
                   </div>
@@ -230,8 +253,9 @@ export default function Home() {
 
       <MatchmakingModal
         open={showMatchmaking}
-        onClose={() => setShowMatchmaking(false)}
+        onClose={handleCancelMatchmaking}
         onMatchFound={handleMatchFound}
+        difficulty={searchingDifficulty || undefined}
       />
     </div>
   );

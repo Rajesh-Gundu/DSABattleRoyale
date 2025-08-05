@@ -201,21 +201,44 @@ export class DatabaseStorage implements IStorage {
   }
   
   async findMatchInQueue(userId: string, difficulty: string, elo: number): Promise<MatchmakingQueue | undefined> {
-    const eloRange = 200; // Match within ±200 ELO
-    const [match] = await db
+    // First try to find exact matches for faster pairing
+    let [match] = await db
       .select()
       .from(matchmakingQueue)
       .where(
         and(
           sql`${matchmakingQueue.userId} != ${userId}`,
-          eq(matchmakingQueue.difficulty, difficulty),
-          gt(matchmakingQueue.elo, elo - eloRange),
-          lt(matchmakingQueue.elo, elo + eloRange)
+          eq(matchmakingQueue.difficulty, difficulty)
         )
       )
       .orderBy(matchmakingQueue.joinedAt)
       .limit(1);
+    
+    // If no match found with relaxed ELO, return undefined
     return match;
+  }
+  
+  async getQueueStatus(): Promise<any> {
+    const queueEntries = await db.select().from(matchmakingQueue);
+    const summary = queueEntries.reduce((acc, entry) => {
+      acc[entry.difficulty] = (acc[entry.difficulty] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+    
+    return {
+      total: queueEntries.length,
+      byDifficulty: summary,
+      entries: queueEntries
+    };
+  }
+
+  async isUserInQueue(userId: string): Promise<boolean> {
+    const [entry] = await db
+      .select()
+      .from(matchmakingQueue)
+      .where(eq(matchmakingQueue.userId, userId))
+      .limit(1);
+    return !!entry;
   }
   
   // Leaderboard operations

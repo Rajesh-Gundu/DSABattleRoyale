@@ -60,6 +60,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Failed to leave matchmaking' });
     }
   });
+
+  app.get('/api/matchmaking/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const queueStatus = await storage.getQueueStatus();
+      const userInQueue = await storage.isUserInQueue(userId);
+      res.json({ queueStatus, userInQueue });
+    } catch (error) {
+      console.error('Queue status error:', error);
+      res.status(500).json({ message: 'Failed to get queue status' });
+    }
+  });
   
   // Match routes
   app.get('/api/matches/:matchId', isAuthenticated, async (req: any, res) => {
