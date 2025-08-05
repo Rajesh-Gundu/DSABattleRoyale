@@ -23,10 +23,10 @@ export class MatchmakingService {
         return { success: false, message: 'User not found' };
       }
       
-      // Check if user is already in queue and remove them
-      await storage.removeFromQueue(request.userId);
+      // First check if user is already in queue for this difficulty
+      const isAlreadyInQueue = await storage.isUserInQueueForDifficulty(request.userId, request.difficulty);
       
-      // Look for existing match
+      // Look for existing match (before removing from queue)
       const existingMatch = await storage.findMatchInQueue(
         request.userId,
         request.difficulty,
@@ -76,18 +76,26 @@ export class MatchmakingService {
           message: 'Match found! Battle begins now!'
         };
       } else {
-        // No match found, add to queue
-        console.log(`[Matchmaking] Adding user ${request.userId} to queue for ${request.difficulty}`);
-        await storage.addToQueue({
-          userId: request.userId,
-          difficulty: request.difficulty,
-          elo: user.elo || 1200,
-        });
-        
-        return {
-          success: false,
-          message: 'Added to matchmaking queue. Searching for opponent...'
-        };
+        // No match found, add to queue only if not already there
+        if (!isAlreadyInQueue) {
+          console.log(`[Matchmaking] Adding user ${request.userId} to queue for ${request.difficulty}`);
+          await storage.addToQueue({
+            userId: request.userId,
+            difficulty: request.difficulty,
+            elo: user.elo || 1200,
+          });
+          
+          return {
+            success: false,
+            message: 'Added to matchmaking queue. Searching for opponent...'
+          };
+        } else {
+          console.log(`[Matchmaking] User ${request.userId} already in queue for ${request.difficulty}, continuing search...`);
+          return {
+            success: false,
+            message: 'Still searching for opponent...'
+          };
+        }
       }
     } catch (error) {
       console.error('Matchmaking error:', error);

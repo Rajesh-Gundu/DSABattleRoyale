@@ -240,6 +240,20 @@ export class DatabaseStorage implements IStorage {
       .limit(1);
     return !!entry;
   }
+
+  async isUserInQueueForDifficulty(userId: string, difficulty: string): Promise<boolean> {
+    const [entry] = await db
+      .select()
+      .from(matchmakingQueue)
+      .where(
+        and(
+          eq(matchmakingQueue.userId, userId),
+          eq(matchmakingQueue.difficulty, difficulty)
+        )
+      )
+      .limit(1);
+    return !!entry;
+  }
   
   // Leaderboard operations
   async getLeaderboard(limit: number = 100): Promise<User[]> {
