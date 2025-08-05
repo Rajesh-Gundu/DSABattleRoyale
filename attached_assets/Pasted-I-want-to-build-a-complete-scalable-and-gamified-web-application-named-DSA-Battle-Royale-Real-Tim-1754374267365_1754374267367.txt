@@ -1,0 +1,221 @@
+I want to build a complete, scalable, and gamified web application named DSA Battle Royale: Real-Time Competitive Coding Combat. This is a real-time multiplayer competitive coding platform that simulates battle mechanics based on correctness and time complexity of DSA code submissions.
+
+The core idea is to allow 1v1 or team matches, where players solve DSA problems in real-time. Correct submissions trigger “attacks”, and incorrect/wrong answers reduce “health”. Problems can be selected based on difficulty (easy, medium, hard).
+
+I need you to help me design and implement this application end-to-end with the following specifications and technologies:
+
+🧱 I. TECH STACK SPECIFICATION
+Frontend:
+
+React.js (with Vite for dev server)
+
+Tailwind CSS (utility-first styling)
+
+Socket.IO for real-time game sync
+
+Monaco Editor (for code editor)
+
+Framer Motion or GSAP for animation (health simulation)
+
+Recharts or Chart.js for score and stats visualization
+
+Backend:
+
+Node.js with Express.js
+
+Socket.IO (real-time server)
+
+Docker for secure code execution in isolated containers
+
+Python or C++ support for problem submissions
+
+Redis for matchmaking queues and leaderboard caching
+
+PostgreSQL for structured relational data
+
+Authentication:
+
+Firebase Auth or custom JWT-based login system
+
+Support Google Login and email/password
+
+AI Integration:
+
+Use GPT-4 or equivalent to:
+
+Suggest problem hints if enabled
+
+Auto-classify time complexity
+
+Evaluate code readability and logic
+
+Hosting:
+
+Frontend → Vercel
+
+Backend → Railway / AWS EC2
+
+DB → Supabase / Railway PostgreSQL
+
+File storage (if needed) → Firebase Storage or AWS S3
+
+🎮 II. CORE FEATURES
+1. User Authentication & Profile
+Email/Password and Google OAuth login
+
+Create account, reset password, logout
+
+Player profile:
+
+Username, avatar, ELO rank, win/loss record, mode preference
+
+2. Lobby & Matchmaking
+1v1 and team matchmaking (queue-based)
+
+Match players by ELO
+
+Countdown timer before match begins
+
+Match type selector: Easy, Medium, Hard
+
+Option to create private match with code
+
+3. Battle Mode
+Real-time DSA problem with code editor
+
+Timer countdown for each question
+
+"Health Bar" simulation for each player
+
+Attack logic:
+
+Correct submission: deal damage
+
+Time taken + time complexity → damage multiplier
+
+Wrong submission: health deduction
+
+Scoreboard & live chat during match
+
+Hints button (limited usage)
+
+4. Code Evaluation
+Run code on backend using Docker sandbox
+
+Use test cases to verify correctness
+
+Use AI to:
+
+Estimate time/space complexity
+
+Detect plagiarism
+
+Only allow valid solutions to trigger attacks
+
+5. Post-Match Analytics
+Winner, damage dealt, accuracy, time stats
+
+Suggested improvement areas
+
++ELO or -ELO change
+
+Option to review opponent’s solution (after delay)
+
+6. Leaderboard & Stats
+Global and friends leaderboard
+
+Filter by weekly, monthly, all-time
+
+Player stats: best time, damage dealt, favorite DSA category
+
+🎨 III. UI/UX DESIGN EXPECTATIONS
+Use Tailwind CSS with clean, minimal UI (shadcn or custom components)
+
+Health bars should animate smoothly (use Framer Motion)
+
+Matchmaking animations (loading spinner or searching players)
+
+Real-time code editor with syntax highlighting
+
+Highlight attacks visually (small “fireball” or “slash” animation when damage is dealt)
+
+Problem difficulty indicator (color-coded)
+
+Responsiveness across desktop and mobile
+
+⚠️ IV. EDGE CASES & IMPORTANT CONSIDERATIONS
+🔐 Auth Edge Cases:
+Handle expired sessions
+
+Prevent multiple logins from different devices
+
+Password reset flow
+
+🧠 Gameplay Edge Cases:
+Player disconnects → auto-forfeit after 15s
+
+Code stuck in infinite loop → detect and auto-fail
+
+Time limit exceeded → auto submission as incorrect
+
+Player submits plagiarized code → issue warning or temporary ban
+
+Player submits empty or invalid code → show message + prevent attack
+
+Simultaneous submission → queue using timestamps
+
+Allow “surrender” option (lose ELO)
+
+📊 Scaling & Performance:
+Use Redis for queueing & leaderboard cache
+
+Use Docker to isolate and secure code evaluation
+
+Separate problem pool by difficulty
+
+Rate-limit code submissions per user
+
+🚀 V. BONUS FEATURES (Optional but Impressive)
+Voice chat or emotes in match
+
+Twitch-style live spectating
+
+“Daily Missions” for bonus rewards
+
+Badge system (e.g. “Fastest Solver”, “First Blood”)
+
+AI-based hinting: GPT suggests approach if user is stuck
+
+Tournament mode with brackets
+
+Replay previous matches
+
+🔁 VI. DATABASE STRUCTURE OVERVIEW (PostgreSQL)
+users: id, username, email, password_hash, elo, avatar, stats
+
+matches: id, player1_id, player2_id, difficulty, winner_id, started_at, ended_at
+
+submissions: id, match_id, user_id, code, language, time_taken, status, complexity
+
+leaderboard: id, user_id, points, wins, losses
+
+questions: id, title, difficulty, tags, testcases, expected_output
+
+🤖 VII. EXPECTED OUTPUT
+Suggest optimal folder structure (frontend/backend separation).
+
+Provide MVP implementation plan for core features.
+
+Create reusable components (UI + API handlers).
+
+Write secure backend routes with validation.
+
+Use WebSockets (Socket.io) for match sync & real-time health updates.
+
+Offer sample DSA questions in each difficulty.
+
+Explain how to use GPT or AI to analyze time complexity of submitted code.
+
+Provide sample Docker container setup to run submitted code in sandbox.
+
+Explain how to deploy securely (frontend/backend/db).
