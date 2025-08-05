@@ -1,0 +1,253 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(222, 84%, 4.9%);
+  --foreground: hsl(210, 40%, 98%);
+  --muted: hsl(217, 32%, 17%);
+  --muted-foreground: hsl(215, 20%, 65%);
+  --popover: hsl(222, 84%, 4.9%);
+  --popover-foreground: hsl(210, 40%, 98%);
+  --card: hsl(222, 84%, 4.9%);
+  --card-foreground: hsl(210, 40%, 98%);
+  --border: hsl(217, 32%, 17%);
+  --input: hsl(217, 32%, 17%);
+  --primary: hsl(245, 83%, 67%);
+  --primary-foreground: hsl(210, 40%, 98%);
+  --secondary: hsl(262, 83%, 58%);
+  --secondary-foreground: hsl(210, 40%, 98%);
+  --accent: hsl(217, 32%, 17%);
+  --accent-foreground: hsl(210, 40%, 98%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --success: hsl(142, 76%, 36%);
+  --success-foreground: hsl(210, 40%, 98%);
+  --warning: hsl(45, 93%, 47%);
+  --warning-foreground: hsl(210, 40%, 98%);
+  --ring: hsl(245, 83%, 67%);
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: hsl(222, 84%, 4.9%);
+  --foreground: hsl(210, 40%, 98%);
+  --muted: hsl(217, 32%, 17%);
+  --muted-foreground: hsl(215, 20%, 65%);
+  --popover: hsl(222, 84%, 4.9%);
+  --popover-foreground: hsl(210, 40%, 98%);
+  --card: hsl(222, 84%, 4.9%);
+  --card-foreground: hsl(210, 40%, 98%);
+  --border: hsl(217, 32%, 17%);
+  --input: hsl(217, 32%, 17%);
+  --primary: hsl(245, 83%, 67%);
+  --primary-foreground: hsl(210, 40%, 98%);
+  --secondary: hsl(262, 83%, 58%);
+  --secondary-foreground: hsl(210, 40%, 98%);
+  --accent: hsl(217, 32%, 17%);
+  --accent-foreground: hsl(210, 40%, 98%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --success: hsl(142, 76%, 36%);
+  --success-foreground: hsl(210, 40%, 98%);
+  --warning: hsl(45, 93%, 47%);
+  --warning-foreground: hsl(210, 40%, 98%);
+  --ring: hsl(245, 83%, 67%);
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+
+  /* Gaming-inspired animations */
+  @keyframes healthPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+  }
+  
+  @keyframes damageFlash {
+    0% { background-color: hsl(0, 84%, 60%); }
+    100% { background-color: transparent; }
+  }
+  
+  @keyframes attackEffect {
+    0% { transform: scale(0) rotate(0deg); opacity: 1; }
+    100% { transform: scale(1.5) rotate(360deg); opacity: 0; }
+  }
+
+  @keyframes battleGlow {
+    0%, 100% { box-shadow: 0 0 20px hsla(245, 83%, 67%, 0.3); }
+    50% { box-shadow: 0 0 30px hsla(245, 83%, 67%, 0.5); }
+  }
+
+  @keyframes winnerGlow {
+    0%, 100% { box-shadow: 0 0 30px hsla(142, 76%, 36%, 0.5); }
+    50% { box-shadow: 0 0 50px hsla(142, 76%, 36%, 0.8); }
+  }
+
+  @keyframes codeEditorGlow {
+    0%, 100% { border-color: hsl(217, 32%, 17%); }
+    50% { border-color: hsl(245, 83%, 67%); }
+  }
+  
+  .health-pulse { 
+    animation: healthPulse 2s infinite; 
+  }
+  
+  .damage-flash { 
+    animation: damageFlash 0.3s ease-out; 
+  }
+  
+  .attack-effect { 
+    animation: attackEffect 0.6s ease-out; 
+  }
+  
+  .battle-glow {
+    animation: battleGlow 3s infinite;
+  }
+  
+  .winner-glow {
+    animation: winnerGlow 2s infinite;
+  }
+
+  /* Code editor styling */
+  .code-editor {
+    background: hsl(222, 84%, 4.9%);
+    border: 1px solid hsl(217, 32%, 17%);
+    transition: border-color 0.3s ease;
+  }
+
+  .code-editor:focus-within {
+    animation: codeEditorGlow 2s infinite;
+  }
+
+  /* Custom scrollbar for gaming theme */
+  .scrollbar-gaming::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .scrollbar-gaming::-webkit-scrollbar-track {
+    background: hsl(217, 32%, 17%);
+    border-radius: 4px;
+  }
+
+  .scrollbar-gaming::-webkit-scrollbar-thumb {
+    background: hsl(245, 83%, 67%);
+    border-radius: 4px;
+  }
+
+  .scrollbar-gaming::-webkit-scrollbar-thumb:hover {
+    background: hsl(245, 83%, 60%);
+  }
+
+  /* Success state colors */
+  .text-success {
+    color: hsl(142, 76%, 36%);
+  }
+
+  .bg-success {
+    background-color: hsl(142, 76%, 36%);
+  }
+
+  .border-success {
+    border-color: hsl(142, 76%, 36%);
+  }
+
+  /* Warning state colors */
+  .text-warning {
+    color: hsl(45, 93%, 47%);
+  }
+
+  .bg-warning {
+    background-color: hsl(45, 93%, 47%);
+  }
+
+  .border-warning {
+    border-color: hsl(45, 93%, 47%);
+  }
+
+  /* Battle UI enhancements */
+  .battle-card {
+    background: linear-gradient(135deg, hsl(222, 84%, 4.9%) 0%, hsl(217, 32%, 17%) 100%);
+    border: 1px solid hsl(245, 83%, 67%, 0.2);
+  }
+
+  .battle-button {
+    background: linear-gradient(135deg, hsl(245, 83%, 67%) 0%, hsl(262, 83%, 58%) 100%);
+    transition: all 0.3s ease;
+  }
+
+  .battle-button:hover {
+    background: linear-gradient(135deg, hsl(245, 83%, 60%) 0%, hsl(262, 83%, 52%) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px hsla(245, 83%, 67%, 0.3);
+  }
+
+  /* Damage number animation */
+  @keyframes damageNumber {
+    0% { 
+      transform: translateY(0) scale(1); 
+      opacity: 1; 
+    }
+    50% { 
+      transform: translateY(-20px) scale(1.2); 
+      opacity: 1; 
+    }
+    100% { 
+      transform: translateY(-40px) scale(0.8); 
+      opacity: 0; 
+    }
+  }
+
+  .damage-number {
+    animation: damageNumber 1s ease-out forwards;
+    position: absolute;
+    color: hsl(0, 84%, 60%);
+    font-weight: bold;
+    font-size: 1.5rem;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* Health bar gradient animations */
+  .health-bar-high {
+    background: linear-gradient(90deg, hsl(142, 76%, 36%) 0%, hsl(120, 76%, 50%) 100%);
+  }
+
+  .health-bar-medium {
+    background: linear-gradient(90deg, hsl(45, 93%, 47%) 0%, hsl(35, 93%, 60%) 100%);
+  }
+
+  .health-bar-low {
+    background: linear-gradient(90deg, hsl(0, 84%, 60%) 0%, hsl(15, 84%, 70%) 100%);
+  }
+
+  /* Match status indicators */
+  .status-indicator-live {
+    background: linear-gradient(45deg, hsl(245, 83%, 67%), hsl(262, 83%, 58%));
+    animation: pulse 2s infinite;
+  }
+
+  .status-indicator-victory {
+    background: linear-gradient(45deg, hsl(142, 76%, 36%), hsl(120, 76%, 50%));
+  }
+
+  .status-indicator-defeat {
+    background: linear-gradient(45deg, hsl(0, 84%, 60%), hsl(15, 84%, 70%));
+  }
+
+  /* Typography for gaming theme */
+  .text-glow {
+    text-shadow: 0 0 10px currentColor;
+  }
+
+  .title-glow {
+    text-shadow: 0 0 20px hsl(245, 83%, 67%);
+  }
+}
